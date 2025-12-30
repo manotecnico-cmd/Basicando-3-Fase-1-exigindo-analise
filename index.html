@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Resgate do Gerador – Fase 3 (Basicando 3) v1.0.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #020617;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .game-container {
+      background: radial-gradient(circle at top, #1e293b, #020617 55%);
+      border-radius: 20px;
+      padding: 24px 20px;
+      max-width: 560px;
+      width: 92%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+      border: 1px solid #1f2937;
+      position: relative;
+      overflow: hidden;
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin-top: 0;
+      margin-bottom: 8px;
+      color: #38bdf8;
+      text-align: center;
+    }
+    h2 {
+      font-size: 1.1rem;
+      margin: 0 0 8px 0;
+      text-align: center;
+      color: #e5e7eb;
+    }
+    .subtitle {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .badge {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #fbbf24;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .disclaimer {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .question {
+      margin-bottom: 12px;
+      font-size: 1rem;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+    .modeTag {
+      font-size: 0.75rem;
+      color: #a5b4fc;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    button.option-btn {
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: #0b1120;
+      color: #e5e7eb;
+      text-align: left;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s;
+      font-size: 0.95rem;
+      border: 1px solid #1f2937;
+      user-select: none;
+    }
+    button.option-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.6);
+      background: #111827;
+    }
+    button.option-btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* Estado selecionado para MULTI */
+    button.option-btn.selected {
+      background: #0b2239;
+      border-color: #38bdf8;
+      box-shadow: 0 10px 18px rgba(56,189,248,0.12);
+    }
+
+    .feedback {
+      min-height: 40px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+    }
+    .score {
+      font-size: 0.9rem;
+      color: #a5b4fc;
+      margin-bottom: 8px;
+    }
+    .mentor {
+      font-size: 0.85rem;
+      color: #facc15;
+      margin-bottom: 8px;
+      white-space: pre-wrap;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: #38bdf8;
+      color: #020617;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.95rem;
+      transition: background 0.1s, transform 0.08s, box-shadow 0.08s;
+      text-align: center;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .btn-primary:hover {
+      background: #0ea5e9;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+    }
+    .btn-primary:active { transform: translateY(0); box-shadow: none; }
+
+    .btn-ghost {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: transparent;
+      color: #9ca3af;
+      border: 1px solid #1f2937;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.1s, color 0.1s, transform 0.08s;
+      width: 100%;
+      margin-top: 6px;
+    }
+    .btn-ghost:hover {
+      background: #020617;
+      color: #e5e7eb;
+      transform: translateY(-1px);
+    }
+
+    .tagline {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .small { font-size: 0.8rem; }
+    .mt-8 { margin-top: 8px; }
+    .mt-16 { margin-top: 16px; }
+    .highlight { color: #38bdf8; font-weight: bold; }
+
+    /* Mascote igual ao Basicando 2 */
+    .mascote-fixed{
+      position: fixed;
+      z-index: 50;
+      pointer-events: none;
+      user-select: none;
+      opacity: 0.95;
+    }
+    @media (min-width: 1025px){
+      .mascote-fixed{ width: 190px; top: 120px; right: 120px; }
+    }
+    @media (min-width: 601px) and (max-width: 1024px){
+      .mascote-fixed{ width: 170px; top: 120px; right: 20px; }
+    }
+    @media (max-width: 600px){
+      .mascote-fixed{ width: 95px; right: 8px; bottom: 12px; top: auto; opacity: 0.9; }
+    }
+
+    /* Fogos */
+    #fxCanvas{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="fxCanvas"></canvas>
+  <img class="mascote-fixed" src="assets/maninho.png" alt="Maninho" />
+
+  <div class="game-container">
+
+    <!-- MENU -->
+    <div id="menuScreen">
+      <h1>Resgate do Gerador</h1>
+      <div class="badge">Basicando 3 ·(Fase 3.1)  raciocínio lógico </div>
+      <div class="subtitle">
+        Situações reais “de campo”: menos chute, mais análise. Algumas perguntas têm mais de uma resposta possível.
+      </div>
+      <div class="disclaimer">
+        Jogo educativo e experimental. Não substitui manuais, treinamentos oficiais
+        ou procedimentos específicos de fabricantes. Use como apoio e diversão técnica.
+      </div>
+
+      <button class="btn-primary" onclick="startGame()">
+        Começar plantão (Fase 3)
+      </button>
+
+      <button class="btn-ghost" onclick="showCredits()">
+        Ver créditos
+      </button>
+
+      <div class="tagline">
+        Infinita Geradores · Fase 3 (Basicando 3) · v1.0.0
+      </div>
+    </div>
+
+    <!-- JOGO -->
+    <div id="gameScreen" style="display:none;">
+      <div class="mentor" id="mentorBox"></div>
+      <div class="score" id="score"></div>
+      <div class="modeTag" id="modeTag"></div>
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+
+      <button class="btn-primary" id="confirmBtn" style="display:none;">Confirmar seleção</button>
+      <button class="btn-primary" id="nextBtn" style="display:none;">Próxima ocorrência</button>
+      <button class="btn-ghost" id="retryBtn" style="display:none;">Tentar novamente esta ocorrência</button>
+      <button class="btn-ghost" onclick="backToMenu()">Voltar ao menu</button>
+    </div>
+
+    <!-- FINAL -->
+    <div id="endScreen" style="display:none;">
+      <h2>Fim do plantão</h2>
+      <p id="finalMessage"></p>
+      <p class="small mt-8" id="finalScore"></p>
+      <button class="btn-primary" onclick="restartGame()">Jogar de novo</button>
+      <button class="btn-ghost" onclick="backToMenu()">Voltar ao menu</button>
+      <div class="tagline mt-16">
+        Se quiser aprofundar, tirar dúvidas ou sugerir temas: site + WhatsApp (vamos abrir conversa).
+      </div>
+    </div>
+
+    <!-- CRÉDITOS -->
+    <div id="creditsScreen" style="display:none;">
+      <h2>Créditos</h2>
+      <p class="small">
+        Conceito, visão e prática de campo: <span class="highlight">Mano – Infinita Geradores</span>.<br/>
+        IA parceira de plantão: <span class="highlight">Akamai</span>.<br/>
+        Mentor “casca-grossa”: <span class="highlight">Germano</span>.
+      </p>
+      <p class="small mt-8">
+        Fase 3: foco em raciocínio técnico, priorizando hipóteses e verificações coerentes.
+      </p>
+      <button class="btn-ghost mt-16" onclick="backToMenu()">Voltar ao menu</button>
+    </div>
+
+  </div>
+
+<script>
+/* =========================
+   PERGUNTAS – FASE 3 (BASICANDO 3)
+   - single: 1 correta
+   - multi: várias corretas (pontuação por análise)
+   ========================= */
+const questions = [
+  // 1–20 (single)
+  { type:"single", text:"Um gerador em stand-by opera poucas horas por mês. O óleo foi trocado há 11 meses e apresenta boa aparência. Qual a conduta mais adequada?",
+    options:[
+      { text:"Trocar imediatamente pelo tempo decorrido", correct:false, feedback:"Tempo pesa, mas sozinho não é tudo. Falta olhar histórico/criticidade." },
+      { text:"Manter o óleo e completar o nível", correct:false, feedback:"Completar sem critério vira risco. Falta avaliar condição e histórico." },
+      { text:"Avaliar histórico e, se necessário, realizar análise de óleo", correct:true, feedback:"Correto. Condição real + histórico + criticidade → decisão técnica sem chute." },
+      { text:"Manter sem qualquer verificação", correct:false, feedback:"Sem verificação não dá. Em emergência, surpresa custa caro." }
+    ]
+  },
+  { type:"single", text:"Durante inspeção, percebe-se aumento do nível de óleo e leve odor de combustível. Qual ação é mais adequada?",
+    options:[
+      { text:"Completar o nível e seguir operando", correct:false, feedback:"Aumento + cheiro de diesel = alerta. Completar é empurrar problema." },
+      { text:"Trocar óleo e investigar possível contaminação", correct:true, feedback:"Correto. Pode ser diluição por combustível e precisa investigação." },
+      { text:"Enviar para análise e continuar operando normalmente", correct:false, feedback:"Análise ajuda, mas operar “normalmente” pode piorar ou mascarar." },
+      { text:"Ignorar, pois é comum em motores a diesel", correct:false, feedback:"Não é ‘normal’. É sinal de risco." }
+    ]
+  },
+  { type:"single", text:"Em ambiente úmido, o óleo apresenta aspecto levemente cremoso na tampa. Qual conduta é mais indicada?",
+    options:[
+      { text:"Considerar normal", correct:false, feedback:"Pode acontecer, mas não dá pra tratar como normal sem checar causa." },
+      { text:"Substituir o óleo e verificar possíveis causas de contaminação", correct:true, feedback:"Correto. Pode indicar umidade/condensação/contaminação. Decide com segurança." },
+      { text:"Aumentar intervalo de troca", correct:false, feedback:"Ambiente úmido tende a piorar, não a permitir intervalo maior." },
+      { text:"Ignorar por não haver falha imediata", correct:false, feedback:"Ignorar é convite pra falha futura." }
+    ]
+  },
+  { type:"single", text:"Um cliente questiona a necessidade de análise de óleo em gerador de uso eventual. Qual a abordagem mais técnica?",
+    options:[
+      { text:"Trocar sempre por segurança", correct:false, feedback:"Trocar sempre pode ser desperdício. Melhor decisão técnica." },
+      { text:"Analisar somente quando houver falha", correct:false, feedback:"Aí vira corretiva. O valor da análise é antecipar problema." },
+      { text:"Avaliar custo, histórico e criticidade do equipamento", correct:true, feedback:"Correto. Análise tem sentido conforme risco e histórico do conjunto." },
+      { text:"Evitar análise, pois não traz benefícios", correct:false, feedback:"Traz benefício sim, quando bem aplicada." }
+    ]
+  },
+  { type:"single", text:"Gerador atinge o limite de horas antes do tempo de calendário. Qual decisão é mais adequada?",
+    options:[
+      { text:"Aguardar completar o tempo", correct:false, feedback:"Se bateu horas, já cumpriu o gatilho de troca." },
+      { text:"Trocar conforme horas de operação", correct:true, feedback:"Correto. Horas são critério clássico e objetivo." },
+      { text:"Avaliar apenas a coloração do óleo", correct:false, feedback:"Cor não é diagnóstico suficiente." },
+      { text:"Postergar até próxima parada geral", correct:false, feedback:"Postergar aumenta risco sem justificativa técnica." }
+    ]
+  },
+  { type:"single", text:"Gerador operando com carga muito baixa por longos períodos apresenta sinais de carbonização. Qual a ação mais indicada?",
+    options:[
+      { text:"Manter operação normal", correct:false, feedback:"Carga baixa crônica pode dar carbonização e outros efeitos ruins." },
+      { text:"Reduzir ainda mais a carga", correct:false, feedback:"Piora." },
+      { text:"Aplicar carga adequada periodicamente", correct:true, feedback:"Correto. Operar com carga coerente ajuda a manter combustão/temperaturas." },
+      { text:"Ignorar o sintoma", correct:false, feedback:"Sintoma é aviso." }
+    ]
+  },
+  { type:"single", text:"Foi adotado óleo sintético de alta performance. Qual conduta é mais coerente?",
+    options:[
+      { text:"Dobrar o intervalo automaticamente", correct:false, feedback:"Automático não. Depende de aplicação/condição real." },
+      { text:"Manter intervalo anterior sem avaliar", correct:false, feedback:"Pode estar ok, mas precisa validar." },
+      { text:"Avaliar histórico e condição real do óleo", correct:true, feedback:"Correto. Óleo melhor ajuda, mas a decisão deve ser baseada em dados." },
+      { text:"Ignorar recomendações do fabricante", correct:false, feedback:"Nunca." }
+    ]
+  },
+  { type:"single", text:"O motor passa a demorar mais para estabilizar após a partida. O que fazer primeiro?",
+    options:[
+      { text:"Substituir componentes", correct:false, feedback:"Trocar peça direto é chute caro." },
+      { text:"Registrar comportamento e investigar causas", correct:true, feedback:"Correto. Primeiro entender o padrão e checar o básico." },
+      { text:"Ignorar por não haver falha ativa", correct:false, feedback:"Sinais iniciais contam." },
+      { text:"Aumentar a rotação manualmente", correct:false, feedback:"Pode mascarar causa e criar risco." }
+    ]
+  },
+  { type:"single", text:"Análise indica parâmetros próximos do limite aceitável. Qual atitude é mais adequada?",
+    options:[
+      { text:"Ignorar", correct:false, feedback:"Próximo do limite pede ação." },
+      { text:"Trocar imediatamente", correct:false, feedback:"Pode ser, mas a melhor linha é ajustar plano e monitorar com critério." },
+      { text:"Reduzir intervalo e monitorar", correct:true, feedback:"Correto. Antecipar acompanhamento e decidir com segurança." },
+      { text:"Manter operação sem ajustes", correct:false, feedback:"Sem ajuste, risco aumenta." }
+    ]
+  },
+  { type:"single", text:"Não há histórico confiável de manutenção do equipamento. Qual a melhor abordagem inicial?",
+    options:[
+      { text:"Assumir que está em boas condições", correct:false, feedback:"Assumir é perigoso." },
+      { text:"Realizar manutenção mínima", correct:false, feedback:"Pode ser insuficiente para criar base." },
+      { text:"Estabelecer nova linha base de inspeção", correct:true, feedback:"Correto. Cria referência e reduz achismo." },
+      { text:"Operar até ocorrer falha", correct:false, feedback:"Isso vira corretiva." }
+    ]
+  },
+  { type:"single", text:"Variação de viscosidade identificada em análise sem alteração visual evidente. O que é mais adequado?",
+    options:[
+      { text:"Ignorar", correct:false, feedback:"Variação de viscosidade é dado importante." },
+      { text:"Trocar imediatamente", correct:false, feedback:"Pode ser, mas primeiro o mais técnico é monitorar e antecipar nova análise." },
+      { text:"Monitorar e antecipar nova análise", correct:true, feedback:"Correto. Decisão por dados, não só aparência." },
+      { text:"Manter sem ações", correct:false, feedback:"Sem ações, risco." }
+    ]
+  },
+  { type:"single", text:"Análise indica óleo aceitável, mas histórico de manutenção é desconhecido. O que fazer?",
+    options:[
+      { text:"Manter operação", correct:false, feedback:"Sem histórico, é arriscado assumir." },
+      { text:"Trocar preventivamente", correct:true, feedback:"Correto. Sem histórico, troca cria base e segurança." },
+      { text:"Aguardar falha", correct:false, feedback:"Corretiva." },
+      { text:"Apenas completar nível", correct:false, feedback:"Não resolve a falta de histórico." }
+    ]
+  },
+  { type:"single", text:"Gerador opera em ambiente quente com variação térmica constante. Qual fator deve pesar mais na decisão de troca?",
+    options:[
+      { text:"Horas de operação", correct:false, feedback:"Horas importam, mas aqui o ponto é condição sob estresse térmico." },
+      { text:"Tempo de calendário", correct:false, feedback:"Calendário conta, mas não é o principal isoladamente." },
+      { text:"Condição real do óleo", correct:true, feedback:"Correto. Em ambiente severo, condição real manda." },
+      { text:"Custo do lubrificante", correct:false, feedback:"Custo é secundário frente ao risco." }
+    ]
+  },
+  { type:"single", text:"Análise mostra parâmetros dentro do limite, porém no limite máximo. Qual ação é mais prudente?",
+    options:[
+      { text:"Ignorar", correct:false, feedback:"No limite máximo, ignorar é risco." },
+      { text:"Trocar imediatamente", correct:false, feedback:"Pode ser, mas o mais prudente é reduzir intervalo de acompanhamento antes de decidir." },
+      { text:"Reduzir intervalo de acompanhamento", correct:true, feedback:"Correto. Acompanha de perto e decide com dados." },
+      { text:"Manter plano atual sem ajustes", correct:false, feedback:"Sem ajuste, risco." }
+    ]
+  },
+  { type:"single", text:"Óleo apresenta coloração escura, sem outros sintomas.    Qual interpretação é mais correta?",
+    options:[
+      { text:"Óleo inutilizado", correct:false, feedback:"Cor escura não é sentença sozinha." },
+      { text:"A coloração pode ser normal dependendo do tipo de óleo, tempo de uso e condições de operação, devendo ser avaliada em conjunto com outros parâmetros", correct:true, feedback:"Correto. Cor sozinha não fecha diagnóstico." },
+      { text:"Contaminação grave", correct:false, feedback:"Pode ser, mas não dá pra cravar só pela cor." },
+      { text:"Defeito interno do motor", correct:false, feedback:"Não dá pra concluir isso pela cor do óleo." }
+    ]
+  },
+  { type:"single", text:"Gerador parte e desliga em segundos com alarme de baixa pressão. Qual ação inicial é mais adequada?",
+    options:[
+      { text:"Substituir bomba de óleo", correct:false, feedback:"Trocar bomba sem medir/validar é pulo grande." },
+      { text:"Ajustar tempo de proteção", correct:false, feedback:"Pode existir ajuste, mas primeiro verifique o sistema/sensor." },
+      { text:"Verificar sistema de lubrificação e sensor", correct:true, feedback:"Correto. Confirma sensor/chicote/pressão real antes de decisões pesadas." },
+      { text:"Forçar funcionamento", correct:false, feedback:"Forçar pode destruir motor." }
+    ]
+  },
+  { type:"single", text:"Gerador parte, gira e desliga sem alarme registrado. Qual hipótese deve ser investigada primeiro?",
+    options:[
+      { text:"Defeito no alternador", correct:false, feedback:"Pode acontecer, mas o básico primeiro: combustível/comando/permite." },
+      { text:"Problema de alimentação/combustível", correct:true, feedback:"Correto. Falta de diesel, restrição, ar na linha: muito comum." },
+      { text:"Falha grave de motor", correct:false, feedback:"Sem evidências, não pula pra grave." },
+      { text:"Erro de projeto", correct:false, feedback:"Não é o primeiro caminho." }
+    ]
+  },
+  { type:"single", text:"Alarme de baixa pressão surge logo após a partida e desaparece rapidamente. Qual análise faz mais sentido?",
+    options:[
+      { text:"Ignorar", correct:false, feedback:"Ignorar é perigoso." },
+      { text:"Trocar óleo", correct:false, feedback:"Pode ser necessário, mas primeiro o raciocínio correto é atraso de pressurização/sensor." },
+      { text:"Avaliar atraso de pressão e sensores", correct:true, feedback:"Correto. Pode ser tempo de monitoramento, sensor ou atraso real." },
+      { text:"Substituir motor", correct:false, feedback:"Sem chance como primeira decisão." }
+    ]
+  },
+  { type:"single", text:"Após período longo parado, o motor parte e desliga.      Qual hipótese merece prioridade?",
+    options:[
+      { text:"Falha estrutural", correct:false, feedback:"Sem indício, não começa por estrutural." },
+      { text:"Problema no sistema de combustível", correct:true, feedback:"Correto. Diesel envelhece, pega ar, cria borra/obstrução." },
+      { text:"Defeito no alternador", correct:false, feedback:"Pode ser, mas o mais comum é combustível/partida." },
+      { text:"Erro de programação", correct:false, feedback:"Possível, mas não é a primeira prioridade." }
+    ]
+  },
+  { type:"single", text:"O motor desarma por alarme de pressão de óleo, porém o nível e o aspecto do óleo estão normais. Qual ação é mais adequada?",
+    options:[
+      { text:"Ignorar e tentar nova partida", correct:false, feedback:"Pode piorar e mascarar o diagnóstico." },
+      { text:"Substituir imediatamente o óleo", correct:false, feedback:"Trocar óleo pode não resolver se for sensor/chicote/pressão real." },
+      { text:"Verificar sensores, chicote, lógica de proteção e, se possível, confirmar a pressão real com instrumento adequado", correct:true, feedback:"Correto. Confirma a pressão real e a cadeia de leitura/proteção." },
+      { text:"Substituir o motor preventivamente", correct:false, feedback:"Sem chance." }
+    ]
+  },
+
+  // 21–25 (multi) – confirmação por seleção
+  { type:"multi", text:"Falha intermitente de pressão de óleo logo após a partida. Quais ações podem ser consideradas adequadas nesse cenário? (Marque todas as que se aplicam)",
+    options:[
+      { text:"Verificar nível e condição do óleo", correct:true },
+      { text:"Conferir sensor de pressão e seu chicote", correct:true },
+      { text:"Avaliar possível atraso no enchimento do circuito de lubrificação", correct:true },
+      { text:"Ajustar temporariamente o tempo de atuação da proteção, se tecnicamente permitido", correct:true },
+      { text:"Ignorar o evento caso o motor volte a funcionar normalmente", correct:false }
+    ],
+    feedbackOk:"Boa. Você cobriu as linhas principais: condição do óleo, cadeia de leitura (sensor/chicote), atraso real de pressão e, se permitido, critério de tempo de atuação.",
+    feedbackBad:"Parcial. Aqui a ideia é pensar em cadeia: óleo → pressurização → sensor/chicote → lógica/tempo (se permitido)."
+  },
+  { type:"multi", text:"Indícios de falha intermitente sem registro de alarme.   Quais verificações são tecnicamente mais coerentes? (Marque todas as que se aplicam)",
+    options:[
+      { text:"Verificar alimentação elétrica do módulo de controle", correct:true },
+      { text:"Avaliar possíveis falhas intermitentes em sensores e chicotes", correct:true },
+      { text:"Conferir histórico de eventos e registros internos", correct:true },
+      { text:"Analisar condições de combustível (entrada, retorno, obstruções)", correct:true }
+    ],
+    feedbackOk:"Boa. Sem log claro, você vai no que mais derruba silenciosamente: alimentação do módulo, sensores/chicotes, registros internos e combustível.",
+    feedbackBad:"Parcial. O foco aqui é achar o que desarma sem deixar rastro claro."
+  },
+  { type:"multi", text:"Pressão de óleo normal, mas comportamento irregular.     Quais ações fazem sentido nesse cenário? (Marque todas as que se aplicam)",
+    options:[
+      { text:"Verificar possíveis restrições no sistema de lubrificação", correct:true },
+      { text:"Avaliar qualidade do óleo e histórico de troca", correct:true },
+      { text:"Ajustar imediatamente parâmetros do controlador", correct:false },
+      { text:"Analisar sinais de falha mecânica inicial", correct:true }
+    ],
+    feedbackOk:"Boa. Mesmo com pressão ‘ok’, ainda pode haver restrição, degradação e sinais iniciais mecânicos.",
+    feedbackBad:"Parcial. A ideia é: dado ‘ok’ não garante sistema ‘ok’."
+  },
+  { type:"multi", text:"Alarme intermitente após longos períodos parado. O que deve ser considerado? (Marque todas as que se aplicam)",
+    options:[
+      { text:"Umidade e condensação no sistema", correct:true },
+      { text:"Envelhecimento do combustível", correct:true },
+      { text:"Falhas no sensor ou conectores", correct:true },
+      { text:"Necessidade imediata de substituição do motor", correct:false }
+    ],
+    feedbackOk:"Boa. Parado demais = umidade + diesel ruim + conectores/sensores.",
+    feedbackBad:"Parcial. A linha é considerar efeitos do tempo parado antes de condenar motor."
+  },
+  { type:"multi", text:"Interpretação de dados aparentemente conflitantes.       Quais ações são coerentes? (Marque todas as que se aplicam)",
+    options:[
+      { text:"Comparar instrumentos de medição", correct:true },
+      { text:"Verificar calibração dos sensores", correct:true },
+      { text:"Desconsiderar o alarme automaticamente", correct:false },
+      { text:"Avaliar integridade do sistema elétrico", correct:true }
+    ],
+    feedbackOk:"Boa. Conflito de dados pede comparação, calibração e checagem de integridade elétrica/medição.",
+    feedbackBad:"Parcial. Em conflito, primeiro valida medição antes de concluir."
+  }
+];
+
+/* =========================
+   ESTADO
+   ========================= */
+let currentIndex = 0;
+let points = 0;       // pontos acumulados
+let maxPoints = 0;    // pontos máximos possíveis
+let answered = false;
+
+const menuScreen = document.getElementById("menuScreen");
+const gameScreen = document.getElementById("gameScreen");
+const endScreen = document.getElementById("endScreen");
+const creditsScreen = document.getElementById("creditsScreen");
+
+const mentorBox = document.getElementById("mentorBox");
+const scoreEl = document.getElementById("score");
+const modeTag = document.getElementById("modeTag");
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const feedbackEl = document.getElementById("feedback");
+const nextBtn = document.getElementById("nextBtn");
+const retryBtn = document.getElementById("retryBtn");
+const confirmBtn = document.getElementById("confirmBtn");
+
+const finalMessageEl = document.getElementById("finalMessage");
+const finalScoreEl = document.getElementById("finalScore");
+
+/* =========================
+   TELA / MENTOR
+   ========================= */
+function setMentorMessage(text) {
+  if (mentorBox) mentorBox.textContent = "🧢 Germano: " + text;
+}
+function showOnly(screen) {
+  menuScreen.style.display = "none";
+  gameScreen.style.display = "none";
+  endScreen.style.display = "none";
+  creditsScreen.style.display = "none";
+  screen.style.display = "block";
+}
+function backToMenu(){ showOnly(menuScreen); stopFireworks(); }
+function showCredits(){ showOnly(creditsScreen); }
+
+/* =========================
+   UTIL – EMBARALHAR
+   ========================= */
+function shuffleArray(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/* =========================
+   PONTUAÇÃO MÁXIMA
+   single = 1
+   multi = nº de corretas
+   ========================= */
+function computeMaxPoints(){
+  maxPoints = 0;
+  for(const q of questions){
+    if(q.type === "single") maxPoints += 1;
+    else maxPoints += q.options.filter(o=>o.correct).length;
+  }
+}
+computeMaxPoints();
+
+/* =========================
+   JOGO
+   ========================= */
+function startGame(){
+  currentIndex = 0;
+  points = 0;
+  answered = false;
+  showOnly(gameScreen);
+  setMentorMessage("Fase 3 chegou. Aqui a regra é: raciocínio antes de chute.");
+  loadQuestion();
+}
+function restartGame(){ startGame(); }
+
+function updateScore(){
+  const total = questions.length;
+  scoreEl.textContent = "Ocorrência " + (currentIndex + 1) + " de " + total + " • Pontos: " + points + " / " + maxPoints;
+}
+
+let currentShuffledIdx = [];     // mapa do embaralhamento (posição -> índice real)
+let selectedMulti = new Set();   // seleção temporária no multi
+
+function loadQuestion(){
+  answered = false;
+  selectedMulti = new Set();
+
+  feedbackEl.textContent = "";
+  nextBtn.style.display = "none";
+  retryBtn.style.display = "none";
+  confirmBtn.style.display = "none";
+
+  const total = questions.length;
+  const numero = currentIndex + 1;
+  setMentorMessage("Ocorrência " + numero + " de " + total + ". Pensa como plantão de verdade, sem chute.");
+
+  const q = questions[currentIndex];
+  questionEl.textContent = q.text;
+
+  modeTag.textContent = (q.type === "single")
+    ? "Modo: escolha única (1 alternativa)"
+    : "Modo: múltipla marcação (várias alternativas)";
+
+  // embaralhar opções mantendo índice real
+  const indices = q.options.map((_, i) => i);
+  currentShuffledIdx = shuffleArray(indices);
+
+  optionsEl.innerHTML = "";
+
+  currentShuffledIdx.forEach((realIdx) => {
+    const opt = q.options[realIdx];
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.textContent = opt.text;
+
+    if(q.type === "single"){
+      btn.onclick = () => selectSingle(realIdx);
+    } else {
+      btn.onclick = () => toggleMulti(realIdx, btn);
+    }
+
+    optionsEl.appendChild(btn);
+  });
+
+  if(q.type === "multi"){
+    confirmBtn.style.display = "inline-block";
+  }
+
+  updateScore();
+}
+
+function selectSingle(realIndex){
+  if(answered) return;
+
+  const q = questions[currentIndex];
+  const chosen = q.options[realIndex];
+  answered = true;
+
+  if(chosen.correct){
+    points += 1;
+    feedbackEl.textContent = "✅ " + (chosen.feedback || "Boa. Decisão correta.");
+    setMentorMessage("Aí sim. Isso evita prejuízo.");
+    nextBtn.style.display = "inline-block";
+    retryBtn.style.display = "none";
+  } else {
+    feedbackEl.textContent = "❌ " + (chosen.feedback || "Quase. Revisa o básico e tenta de novo.");
+    setMentorMessage("Quase. Primeiro o simples bem feito.");
+    retryBtn.style.display = "inline-block";
+    nextBtn.style.display = "none";
+  }
+
+  updateScore();
+}
+
+function toggleMulti(realIndex, btnEl){
+  if(answered) return;
+
+  if(selectedMulti.has(realIndex)){
+    selectedMulti.delete(realIndex);
+    btnEl.classList.remove("selected");
+  } else {
+    selectedMulti.add(realIndex);
+    btnEl.classList.add("selected");
+  }
+}
+
+
+function confirmMulti(){
+  if(answered) return;
+
+  const q = questions[currentIndex];
+
+  const correctSet = new Set(
+    q.options.map((o,i)=> o.correct ? i : -1).filter(i=>i>=0)
+  );
+
+  let allCorrect = true;
+  for(const c of correctSet){
+    if(!selectedMulti.has(c)) { allCorrect = false; break; }
+  }
+
+  let hasWrong = false;
+  for(const idx of selectedMulti){
+    if(!q.options[idx].correct){ hasWrong = true; break; }
+  }
+
+  // Só considera "acerto" se for perfeito
+  const perfect = allCorrect && !hasWrong;
+
+  answered = true;
+  confirmBtn.style.display = "none";
+
+  if(perfect){
+    // Pontos = número de corretas da questão
+    points += correctSet.size;
+
+    feedbackEl.textContent = "✅ " + (q.feedbackOk || "Boa análise.");
+    setMentorMessage("Boa. Raciocínio de plantão.");
+    nextBtn.style.display = "inline-block";
+    retryBtn.style.display = "none";
+  } else {
+    feedbackEl.textContent = "⚠️ " + (q.feedbackBad || "Parcial. Ajusta o raciocínio e tenta de novo.");
+    setMentorMessage("Parcial. Revisa a cadeia completa e tenta de novo.");
+    retryBtn.style.display = "inline-block";
+    nextBtn.style.display = "none";
+  }
+
+  updateScore();
+}
+
+
+function endGame(){
+  showOnly(endScreen);
+
+  const total = questions.length;
+  const percent = Math.round((points / maxPoints) * 100);
+
+  let mensagem;
+  if(percent >= 90){
+    mensagem = "Plantão muito forte. Nível 1 de elevação concluído com consistência.";
+  } else if(percent >= 70){
+    mensagem = "Bom desempenho. Já está raciocinando como campo de verdade.";
+  } else {
+    mensagem = "Abaixo do ideal. Repete a fase e foca no método: hipótese → verificação → decisão.";
+  }
+
+  finalMessageEl.textContent = mensagem + " — Germano.";
+  finalScoreEl.textContent = "Pontuação final: " + points + " / " + maxPoints + " (" + percent + "%) • " + total + " ocorrências.";
+
+  startFireworks(5200);
+}
+
+/* =========================
+   BOTÕES
+   ========================= */
+nextBtn.addEventListener("click", () => {
+  currentIndex++;
+  if(currentIndex < questions.length) loadQuestion();
+  else endGame();
+});
+
+confirmBtn.addEventListener("click", () => {
+  confirmMulti();
+});
+
+if(retryBtn){
+  retryBtn.addEventListener("click", () => {
+    loadQuestion();
+  });
+}
+
+/* =========================
+   FOGOS (simples)
+   ========================= */
+const fxCanvas = document.getElementById("fxCanvas");
+const fx = fxCanvas.getContext("2d");
+let fxAnim = null;
+
+function startFireworks(durationMs=5000){
+  fxCanvas.style.display = "block";
+  fxCanvas.width = window.innerWidth;
+  fxCanvas.height = window.innerHeight;
+
+  const particles = [];
+  const gravity = 0.06;
+
+  function burst(){
+    const x = Math.random()*fxCanvas.width*0.8 + fxCanvas.width*0.1;
+    const y = Math.random()*fxCanvas.height*0.35 + fxCanvas.height*0.10;
+    const count = 70 + Math.floor(Math.random()*60);
+    for(let i=0;i<count;i++){
+      const ang = Math.random()*Math.PI*2;
+      const spd = 1.2 + Math.random()*3.8;
+      particles.push({x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,life:90+Math.random()*50,r:1+Math.random()*2});
+    }
+  }
+
+  let t=0;
+  function step(){
+    t++;
+    if(t%20===0) burst();
+    if(t%35===0) burst();
+
+    fx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
+    fx.globalCompositeOperation="lighter";
+
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i];
+      p.vy += gravity;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= 1;
+
+      const a = Math.max(0, Math.min(1, p.life/140));
+      fx.fillStyle = `rgba(255,255,255,${a})`;
+      fx.beginPath();
+      fx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      fx.fill();
+
+      if(p.life<=0) particles.splice(i,1);
+    }
+    fx.globalCompositeOperation="source-over";
+    fxAnim = requestAnimationFrame(step);
+  }
+  step();
+
+  setTimeout(stopFireworks, durationMs);
+}
+
+function stopFireworks(){
+  if(fxAnim) cancelAnimationFrame(fxAnim);
+  fxAnim=null;
+  fx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
+  fxCanvas.style.display="none";
+}
+
+window.addEventListener("resize", ()=>{
+  if(fxCanvas.style.display !== "none"){
+    fxCanvas.width = window.innerWidth;
+    fxCanvas.height = window.innerHeight;
+  }
+});
+
+/* =========================
+   INICIAL
+   ========================= */
+showOnly(menuScreen);
+</script>
+</body>
+</html>
