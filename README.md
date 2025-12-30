@@ -1,4 +1,4 @@
-# Basicando 3 – Fase 1  
+# Basicando 3 – (Fase 3.1) RACIOCÍNIO LÓGICO 
 ### Raciocínio Técnico Aplicado à Manutenção de Grupos Geradores
 
 Este projeto faz parte da série **Basicando**, criada para estimular o raciocínio técnico aplicado à manutenção e operação de grupos geradores, indo além da simples memorização de procedimentos.
